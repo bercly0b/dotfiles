@@ -1,16 +1,41 @@
-export ZSH=~/.oh-my-zsh
 export TERM=xterm-256color
 export PATH="$HOME/bin:$PATH"
 
-ZSH_THEME="robbyrussell"
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=10000
+setopt extended_history share_history hist_ignore_dups hist_ignore_space
 
-plugins=(
-    pass
-    zsh-syntax-highlighting
-)
+setopt interactive_comments
 
-ZSH_DISABLE_COMPFIX=true
-source $ZSH/oh-my-zsh.sh
+setopt complete_in_word always_to_end
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'
+autoload -Uz compinit
+_zcompdump=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24))
+if (( $#_zcompdump )); then
+    compinit -C
+else
+    compinit -u && touch ${ZDOTDIR:-$HOME}/.zcompdump
+fi
+unset _zcompdump
+
+WORDCHARS=''
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+bindkey '^[[3~' delete-char '^[[Z' reverse-menu-complete
+
+if [[ $OSTYPE == darwin* ]]; then
+    alias ls='ls -G'
+else
+    alias ls='ls --color=tty'
+fi
+alias grep='grep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox,.venv,venv}'
+
+export LESS=-R
 
 # Spawning a process costs ~10ms on the Mac, so init scripts are generated once per binary version.
 _cached_init() {
@@ -20,7 +45,7 @@ _cached_init() {
     [[ -r $cache ]] && read -r stamp < $cache
     if [[ $stamp != "# $bin" || $bin -nt $cache ]]; then
         mkdir -p ${cache:h}
-        { print -r -- "# $bin"; "$@" } >| $cache.$$ && mv -f $cache.$$ $cache
+        { print -r -- "# $bin"; "${@:2}" } >| $cache.$$ && mv -f $cache.$$ $cache
     fi
     source $cache
 }
@@ -68,3 +93,18 @@ fi
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 export PATH="$HOME/.local/bin:$PATH"
+
+export STARSHIP_CONFIG=~/self/dotfiles/starship.toml
+_starship_init() { starship init zsh --print-full-init | grep -v '^PROMPT2=' }
+_cached_init starship _starship_init
+unfunction _starship_init
+RPROMPT=
+PROMPT=${PROMPT/'$('/'$(GIT_CONFIG_NOSYSTEM=1 '}
+
+for _zsh_hl in /opt/homebrew/share /usr/share; do
+    if [[ -r $_zsh_hl/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+        source $_zsh_hl/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+        break
+    fi
+done
+unset _zsh_hl

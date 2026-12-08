@@ -5,7 +5,7 @@ Configuration files for zsh, tmux and neovim
 ## Installation
 ```bash
 sudo apt update && sudo apt install -y zsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+chsh -s "$(which zsh)"
 
 # next script will overwrite your zsh, neovim and tmux config files in home dir. be careful
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/bercly0b/dotfiles/master/init-env.sh)"
@@ -34,7 +34,8 @@ First install dependencies
 - [lazy.nvim](https://lazy.folke.io/)
 - [tmux](https://github.com/tmux/tmux)
 - [tpm](https://github.com/tmux-plugins/tpm)
-- [zsh](https://ohmyz.sh/)
+- [zsh](https://www.zsh.org/)
+- [starship](https://starship.rs/)
 - [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md)
 - [fzf](https://github.com/junegunn/fzf)
 - [fd-find](https://github.com/sharkdp/fd)

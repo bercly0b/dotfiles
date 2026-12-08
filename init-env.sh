@@ -14,7 +14,7 @@ _print "Updating packages information"
 sudo apt update
 
 _print "Installing dependencies"
-sudo apt install -y tmux fd-find ripgrep htop sysstat libffi-dev libcurl4-gnutls-dev librtmp-dev
+sudo apt install -y zsh-syntax-highlighting tmux fd-find ripgrep htop sysstat libffi-dev libcurl4-gnutls-dev librtmp-dev
 sudo ln -s $(which fdfind) /bin/fd
 
 # nvim
@@ -27,10 +27,10 @@ curl -sL https://github.com/neovim/neovim/releases/download/v0.11.4/nvim-linux-x
 _print "Installing tmux plugin manager"
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 
-# zsh-syntax-highlighting
-_print "Installing zsh-syntax-highlighting"
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git\
-    ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
+# starship
+_print "Installing starship"
+mkdir -p ~/.local/bin
+curl -sS https://starship.rs/install.sh | sh -s -- -y -b ~/.local/bin
 
 # fzf
 _print "Installing fzf"

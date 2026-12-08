@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal terminal setup: zsh (oh-my-zsh), tmux (tpm), Neovim (Lua, lazy.nvim), Ghostty, snippets. Home files source/symlink into `~/self/dotfiles` (see `README.md` and `init-env.sh`).
+Personal terminal setup: zsh (starship prompt), tmux (tpm), Neovim (Lua, lazy.nvim), Ghostty, snippets. Home files source/symlink into `~/self/dotfiles` (see `README.md` and `init-env.sh`).
 
 ## Two environments
 
