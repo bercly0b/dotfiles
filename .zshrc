@@ -5,7 +5,6 @@ export PATH="$HOME/bin:$PATH"
 ZSH_THEME="robbyrussell"
 
 plugins=(
-    git
     pass
     zsh-syntax-highlighting
 )
@@ -47,13 +46,6 @@ alias top='htop'
 alias vim='nvim'
 alias tmux='tmux -2'
 
-ZSH_TMUX_FIXTERM=true
-DISABLE_AUTO_UPDATE=true
-
-export VOLTA_HOME="$HOME/.volta"
-export PATH="$VOLTA_HOME/bin:$PATH"
-
-
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --ignore-file $HOME/self/dotfiles/.rgignore'
 export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --no-mouse --exact'
 # catppuccin/fzf colors, flavor follows the theme line in ghostty/config
@@ -75,11 +67,4 @@ fi
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-export PATH="/usr/local/opt/gnupg@2.2/bin:$PATH"
-export PATH="/opt/homebrew/opt/gnupg@2.2/bin:$PATH"
-export PATH="/home/$USER/.local/bin:$PATH"
-
-export LDFLAGS="-L/opt/homebrew/opt/sqlite/lib"
-export CPPFLAGS="-I/opt/homebrew/opt/sqlite/include"
-export PKG_CONFIG_PATH="/opt/homebrew/opt/sqlite/lib/pkgconfig"
-export GHOSTTY_CONFIG_FILE="$HOME/self/dotfiles/ghostty/config"
+export PATH="$HOME/.local/bin:$PATH"
