@@ -10,7 +10,21 @@ plugins=(
     zsh-syntax-highlighting
 )
 
+ZSH_DISABLE_COMPFIX=true
 source $ZSH/oh-my-zsh.sh
+
+# Spawning a process costs ~10ms on the Mac, so init scripts are generated once per binary version.
+_cached_init() {
+    local bin=${commands[$1]} cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh-init/$1.zsh stamp
+    [[ -n $bin ]] || return
+    bin=${bin:A}
+    [[ -r $cache ]] && read -r stamp < $cache
+    if [[ $stamp != "# $bin" || $bin -nt $cache ]]; then
+        mkdir -p ${cache:h}
+        { print -r -- "# $bin"; "$@" } >| $cache.$$ && mv -f $cache.$$ $cache
+    fi
+    source $cache
+}
 
 bindkey '^[b' backward-word
 bindkey '^[f' forward-word
@@ -36,9 +50,6 @@ alias tmux='tmux -2'
 ZSH_TMUX_FIXTERM=true
 DISABLE_AUTO_UPDATE=true
 
-autoload -Uz compinit
-compinit -i
-
 export VOLTA_HOME="$HOME/.volta"
 export PATH="$VOLTA_HOME/bin:$PATH"
 
@@ -46,7 +57,7 @@ export PATH="$VOLTA_HOME/bin:$PATH"
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --ignore-file $HOME/self/dotfiles/.rgignore'
 export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --no-mouse --exact'
 # catppuccin/fzf colors, flavor follows the theme line in ghostty/config
-if grep -q '^theme = Catppuccin Mocha' ~/self/dotfiles/ghostty/config 2>/dev/null; then
+if [[ -r ~/self/dotfiles/ghostty/config && $'\n'"$(<~/self/dotfiles/ghostty/config)" == *$'\n''theme = Catppuccin Mocha'* ]]; then
     FZF_DEFAULT_OPTS+=" \
 --color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
 --color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
@@ -66,7 +77,7 @@ fi
 
 export PATH="/usr/local/opt/gnupg@2.2/bin:$PATH"
 export PATH="/opt/homebrew/opt/gnupg@2.2/bin:$PATH"
-export PATH="/home/$(whoami)/.local/bin:$PATH"
+export PATH="/home/$USER/.local/bin:$PATH"
 
 export LDFLAGS="-L/opt/homebrew/opt/sqlite/lib"
 export CPPFLAGS="-I/opt/homebrew/opt/sqlite/include"
