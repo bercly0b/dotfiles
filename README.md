@@ -25,6 +25,15 @@ ln -sf ~/self/dotfiles/ghostty/config ~/.config/ghostty/config
 ```
 
 
+## Rex config
+
+```bash
+mkdir -p ~/.config/rex
+echo 'dofile(os.getenv("HOME") .. "/self/dotfiles/rex/init.lua")' > ~/.config/rex/init.lua
+rex config check && rex config reload
+```
+
+
 ## Manual installation
 
 First install dependencies

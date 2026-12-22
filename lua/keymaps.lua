@@ -72,6 +72,21 @@ map('n', 'gs', '<cmd>lua vim.lsp.buf.format({ async = true })<CR>', default_opts
 
 map('n', '<c-s>o', '<cmd>so ~/.config/nvim/init.vim<CR>', { silent = false, noremap = true })
 
+-- In a Rex pane without tmux, C-h/j/k/l leave vim at the edge split and focus
+-- the next Rex pane. vim-tmux-navigator only does that for tmux.
+if vim.env.REX_BLOCK and not vim.env.TMUX then
+    local directions = { h = 'left', j = 'down', k = 'up', l = 'right' }
+    for key, direction in pairs(directions) do
+        vim.keymap.set('n', '<C-' .. key .. '>', function()
+            local window = vim.api.nvim_get_current_win()
+            vim.cmd.wincmd(key)
+            if vim.api.nvim_get_current_win() == window then
+                vim.system({ 'rex', 'focus', direction, '--wrap' })
+            end
+        end, { silent = true })
+    end
+end
+
 -- json prettify
 vim.cmd('command! JSONprettify %!python -m json.tool')
 -- Rename
