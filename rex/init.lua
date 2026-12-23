@@ -1,5 +1,26 @@
 local terminal = "com.superlogical.terminal"
 
+local physical = {
+    ["-"] = "Minus",
+    ["="] = "Equal",
+    ["["] = "BracketLeft",
+    ["\\"] = "Backslash",
+}
+for letter in ("efhjklprsxz"):gmatch(".") do
+    physical[letter] = "Key" .. letter:upper()
+end
+
+-- Binds the character and the physical key behind it, so a shortcut also works
+-- on the Russian layout. The character form stays because it is what replaces
+-- a default bound to the same character.
+local function bind(key, ...)
+    rex.bind(key, ...)
+    local prefix, last = key:match("^(.-)([^+/]+)$")
+    if physical[last] then
+        rex.bind(prefix .. "[" .. physical[last] .. "]", ...)
+    end
+end
+
 -- These programs handle C-h/j/k/l themselves. ssh and tmux are here because
 -- the remote side usually runs tmux + vim with the same keys.
 local owns_nav_keys = {
@@ -22,7 +43,7 @@ local function foreground_name()
 end
 
 local function navigate(key, direction)
-    rex.bind(key, function()
+    bind(key, function()
         if owns_nav_keys[foreground_name()] then
             return false
         end
@@ -37,52 +58,58 @@ navigate("ctrl+j", "down")
 navigate("ctrl+k", "up")
 navigate("ctrl+l", "right")
 
-rex.bind("ctrl+-", "pane.split.down")
-rex.bind("ctrl+\\", "pane.split.right")
+bind("ctrl+-", "pane.split.down")
+bind("ctrl+\\", "pane.split.right")
 
--- ctrl+[ is Esc for vim, so vim keeps it
+-- ctrl+[ is Esc for vim, so vim keeps it. This is an action because a key
+-- function cannot run client actions.
 local vims = { nvim = true, vim = true, vi = true, view = true, vimdiff = true }
-rex.bind("ctrl+[", function()
-    if vims[foreground_name()] then
-        return false
-    end
-    rex.client.queue("pane.copy_mode.enter")
-    return true
-end)
+rex.action({
+    name = "copy_mode_unless_vim",
+    title = "Enter Copy Mode (Unless Vim)",
+    run = function()
+        if vims[foreground_name()] then
+            rex.client.queue("pane.send_key", { key = "ctrl+[" })
+        else
+            rex.client.queue("pane.copy_mode.enter")
+        end
+    end,
+})
+bind("ctrl+[", "copy_mode_unless_vim")
 
-rex.bind("alt+h", "client.tab.previous")
-rex.bind("alt+l", "client.tab.next")
+bind("alt+h", "client.tab.previous")
+bind("alt+l", "client.tab.next")
 
 -- cmd+k is "Change Session" by default; it moves to cmd+s so cmd+k can clear
-rex.bind("cmd+s", "session.switch")
-rex.bind("cmd+k", function()
+bind("cmd+s", "session.switch")
+bind("cmd+k", function()
     rex.block.call(terminal, "clear")
     return true
 end)
 
-rex.bind("shift+cmd+r", "client.config.reload")
+bind("shift+cmd+r", "client.config.reload")
 
 -- swapped with the defaults
-rex.bind("cmd+p", "client.palette.toggle")
-rex.bind("shift+cmd+p", "pane.go_to")
+bind("cmd+p", "client.palette.toggle")
+bind("shift+cmd+p", "pane.go_to")
 
 -- Vim-style layout mode: ctrl+e, then single keys, esc to leave
 rex.mode("layout", { exclusive = true })
-rex.bind("ctrl+e", "client.mode.enter", { name = "layout" })
+bind("ctrl+e", "client.mode.enter", { name = "layout" })
 
-rex.bind("layout/h", "pane.resize", { direction = "left" })
-rex.bind("layout/j", "pane.resize", { direction = "down" })
-rex.bind("layout/k", "pane.resize", { direction = "up" })
-rex.bind("layout/l", "pane.resize", { direction = "right" })
+bind("layout/h", "pane.resize", { direction = "left" })
+bind("layout/j", "pane.resize", { direction = "down" })
+bind("layout/k", "pane.resize", { direction = "up" })
+bind("layout/l", "pane.resize", { direction = "right" })
 
-rex.bind("layout/shift+h", "pane.move", { direction = "left" })
-rex.bind("layout/shift+j", "pane.move", { direction = "down" })
-rex.bind("layout/shift+k", "pane.move", { direction = "up" })
-rex.bind("layout/shift+l", "pane.move", { direction = "right" })
+bind("layout/shift+h", "pane.move", { direction = "left" })
+bind("layout/shift+j", "pane.move", { direction = "down" })
+bind("layout/shift+k", "pane.move", { direction = "up" })
+bind("layout/shift+l", "pane.move", { direction = "right" })
 
-rex.bind("layout/=", "pane.balance")
-rex.bind("layout/z", "pane.zoom")
-rex.bind("layout/x", "pane.close")
+bind("layout/=", "pane.balance")
+bind("layout/z", "pane.zoom")
+bind("layout/x", "pane.close")
 
 -- a mode key takes one action and no function, so "float and leave" is its own action
 rex.action({
@@ -93,5 +120,5 @@ rex.action({
         rex.client.queue("client.mode.exit")
     end,
 })
-rex.bind("layout/f", "float_from_layout")
-rex.bind("layout/enter", "client.mode.exit")
+bind("layout/f", "float_from_layout")
+bind("layout/enter", "client.mode.exit")
