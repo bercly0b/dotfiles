@@ -21,8 +21,7 @@ local function bind(key, ...)
     end
 end
 
--- These programs handle C-h/j/k/l themselves. ssh and tmux are here because
--- the remote side usually runs tmux + vim with the same keys.
+-- These programs handle C-h/j/k/l themselves
 local owns_nav_keys = {
     nvim = true,
     vim = true,
@@ -31,19 +30,22 @@ local owns_nav_keys = {
     vimdiff = true,
     fzf = true,
     rtg = true,
-    ssh = true,
-    mosh = true,
-    ["mosh-client"] = true,
     tmux = true,
 }
 
-local function foreground()
-    local process = rex.block.call(terminal, "process")
-    return process and process.foreground or {}
+-- A remote session usually runs tmux + vim with the same keys, so it gets them
+-- too, but only when started from the prompt: git, rsync and scp also run ssh.
+local remote_shells = { ssh = true, mosh = true, ["mosh-client"] = true }
+local shells = { zsh = true, bash = true, fish = true, sh = true }
+
+local function process_info()
+    local process = rex.block.call(terminal, "process") or {}
+    local parent = process.ancestors and process.ancestors[1] or {}
+    return process.foreground or {}, parent
 end
 
 local function foreground_name()
-    return foreground().name
+    return (process_info()).name
 end
 
 -- fzf opened by a zsh widget (ctrl+r, ctrl+t) runs inside a command
@@ -64,8 +66,11 @@ end
 
 local function navigate(key, direction)
     bind(key, function()
-        local process = foreground()
-        if owns_nav_keys[process.name] or (process.pid and fzf_on_tty(process.pid)) then
+        local process, parent = process_info()
+        if owns_nav_keys[process.name]
+            or (remote_shells[process.name] and shells[parent.name])
+            or (process.pid and fzf_on_tty(process.pid))
+        then
             return false
         end
         -- server call: rex.client.queue needs Remote Control turned on in the app
