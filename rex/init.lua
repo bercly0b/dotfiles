@@ -37,14 +37,35 @@ local owns_nav_keys = {
     tmux = true,
 }
 
-local function foreground_name()
+local function foreground()
     local process = rex.block.call(terminal, "process")
-    return process and process.foreground and process.foreground.name
+    return process and process.foreground or {}
+end
+
+local function foreground_name()
+    return foreground().name
+end
+
+-- fzf opened by a zsh widget (ctrl+r, ctrl+t) runs inside a command
+-- substitution, so the foreground process is still zsh. Look at every
+-- process on the pane's tty instead.
+local function fzf_on_tty(pid)
+    local result = rex.exec({ "sh", "-c", 'ps -o comm= -t "$(ps -o tty= -p "$1")"', "sh", tostring(pid) })
+    if not (result and result.ok) then
+        return false
+    end
+    for command in result.stdout:gmatch("[^\n]+") do
+        if command:match("([^/]+)$") == "fzf" then
+            return true
+        end
+    end
+    return false
 end
 
 local function navigate(key, direction)
     bind(key, function()
-        if owns_nav_keys[foreground_name()] then
+        local process = foreground()
+        if owns_nav_keys[process.name] or (process.pid and fzf_on_tty(process.pid)) then
             return false
         end
         -- server call: rex.client.queue needs Remote Control turned on in the app

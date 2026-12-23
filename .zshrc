@@ -73,8 +73,15 @@ alias tmux='tmux -2'
 
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --ignore-file $HOME/self/dotfiles/.rgignore'
 export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --no-mouse --exact'
-# catppuccin/fzf colors, flavor follows the theme line in ghostty/config
-if [[ -r ~/self/dotfiles/ghostty/config && $'\n'"$(<~/self/dotfiles/ghostty/config)" == *$'\n''theme = Catppuccin Mocha'* ]]; then
+# Rex has its own theme that follows the system appearance, so there fzf takes
+# colors from the terminal palette. Elsewhere: catppuccin/fzf colors, flavor
+# follows the theme line in ghostty/config
+if [[ $TERM_PROGRAM == rex ]]; then
+    FZF_DEFAULT_OPTS+=" \
+--color=16,bg:-1,bg+:-1,gutter:-1,fg:-1,fg+:-1:reverse \
+--color=hl:1,hl+:1:reverse,prompt:5,pointer:5,info:8 \
+--color=border:8,marker:4,spinner:3,header:1"
+elif [[ -r ~/self/dotfiles/ghostty/config && $'\n'"$(<~/self/dotfiles/ghostty/config)" == *$'\n''theme = Catppuccin Mocha'* ]]; then
     FZF_DEFAULT_OPTS+=" \
 --color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
 --color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
