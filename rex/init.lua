@@ -6,7 +6,7 @@ local physical = {
     ["["] = "BracketLeft",
     ["\\"] = "Backslash",
 }
-for letter in ("efhjklprsxz"):gmatch(".") do
+for letter in ("efhjklprsuxz"):gmatch(".") do
     physical[letter] = "Key" .. letter:upper()
 end
 
@@ -114,6 +114,24 @@ bind("cmd+k", function()
 end)
 
 bind("shift+cmd+r", "client.config.reload")
+
+-- tmux-fzf-url replacement: fzf over the pane's URLs in a split below it
+local url_picker = os.getenv("HOME") .. "/self/dotfiles/rex/fzf-url.sh"
+rex.action({
+    name = "open_url_from_pane",
+    title = "Open URL from Pane",
+    run = function(ctx)
+        -- The server runs with launchd's bare PATH, which has no rex in it.
+        -- --interactive loads .zshrc, which is where the fzf options live.
+        rex.exec({
+            "sh", "-c",
+            'PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH" exec rex run "$@"', "sh",
+            "--split=below", "--ratio", "30", "--interactive",
+            "-b", ctx.block_id, "--", url_picker, ctx.block_id,
+        })
+    end,
+})
+bind("cmd+u", "open_url_from_pane")
 
 -- swapped with the defaults
 bind("cmd+p", "client.palette.toggle")
